@@ -25,7 +25,7 @@ window.demoApi = (() => {
     return { ...m, missing: n ? 'ขาด ' + n + ' งาน' : 'ครบ', level: p >= .8 ? 'ดีเยี่ยม' : p >= .65 ? 'ดี' : p >= .5 ? 'ผ่าน' : 'ไม่ผ่าน', work: got + '/' + max, attendance: String(checked ? Math.round(came / checked * 100) : 100) };
   }
   const api = {
-    teacherLogin: () => 'demo',
+    checkKey: () => true,
     getAppData(room, index) {
       if (!lessons[room]) room = rooms[0];
       if (index == null || !lessons[room][index]) index = tasks.length - 1;

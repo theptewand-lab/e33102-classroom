@@ -9,6 +9,13 @@ var TOKEN_KEY=window.DEMO?'e33102-demo':'e33102-teacher',memToken='';
 function $(id){return document.getElementById(id);}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function getToken(){try{return localStorage.getItem(TOKEN_KEY)||memToken;}catch(e){return memToken;}}
+// ลิงก์ของครูมีกุญแจต่อท้าย (#k=...) จำไว้ในเครื่องแล้วลบออกจากแถบที่อยู่
+function readLink(){
+  var q=new URLSearchParams(location.search),k=new URLSearchParams(location.hash.slice(1)).get('k')||q.get('k');
+  if(!k||window.DEMO)return;setToken(k);
+  if(window.inapp)return; // ยังอยู่ใน LINE: คงลิงก์ไว้ให้เบราว์เซอร์ที่จะเปิดต่อ
+  q.delete('k');var s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:''));
+}
 function setToken(v){memToken=v;try{if(v)localStorage.setItem(TOKEN_KEY,v);else localStorage.removeItem(TOKEN_KEY);}catch(e){}}
 // เรียกเซิร์ฟเวอร์พร้อมจำกัดเวลา 60 วินาที เผื่อเน็ตหลุดแล้วไม่มีคำตอบกลับ
 function call(name,args,ok,bad){
@@ -18,7 +25,7 @@ function call(name,args,ok,bad){
 }
 function pic(name,cls){return '<img class="pic '+(cls||'')+'" src="img/'+name+'.webp" alt="">';}
 function isAuth(e){return String(e&&e.message||'').indexOf('AUTH_REQUIRED')>=0;}
-function message(e){return isAuth(e)?'กรุณากรอกรหัสครู':String(e&&e.message||'เกิดข้อผิดพลาด กรุณาลองใหม่').replace(/^(Script)?Error:\s*/,'');}
+function message(e){return isAuth(e)?'กรุณาเปิดด้วยลิงก์ของครู':String(e&&e.message||'เกิดข้อผิดพลาด กรุณาลองใหม่').replace(/^(Script)?Error:\s*/,'');}
 var toastTimer;
 function toast(text,bad){var el=$('toast');el.textContent=text;el.classList.toggle('error',!!bad);el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show');},bad?5000:2600);}
 
@@ -240,12 +247,12 @@ function ask(title,text,choices){
 }
 function showLogin(){$('login').hidden=false;$('report').hidden=true;$('code').value='';$('codeError').textContent='';$('code').focus();}
 $('loginForm').onsubmit=function(e){
-  e.preventDefault();var code=$('code').value.trim();if(!code)return;
+  e.preventDefault();var code=$('code').value.trim().replace(/^.*[#&?]k=/,'').replace(/[&#].*$/,'');if(!code)return;
   $('loginBtn').disabled=true;$('codeError').textContent='';
-  window.API('teacherLogin',[code]).then(function(token){
-    $('loginBtn').disabled=false;setToken(token);$('login').hidden=true;$('code').value='';
+  window.API('checkKey',[code]).then(function(){
+    $('loginBtn').disabled=false;setToken(code);$('login').hidden=true;$('code').value='';
     if(S.data&&dirtyRows().length){S.fails=0;save();}else load(S.data?S.data.room:'',S.data?S.data.lessonIndex:null);
-  },function(err){$('loginBtn').disabled=false;$('codeError').textContent=message(err);$('code').select();});
+  },function(err){$('loginBtn').disabled=false;$('codeError').textContent=isAuth(err)?'ลิงก์นี้ใช้ไม่ได้ กรุณาใช้ลิงก์ล่าสุด':message(err);$('code').select();});
 };
 $('logout').onclick=function(){flushThen(function(){setToken('');S.data=null;S.now={};S.saved={};S.undo=null;$('students').innerHTML='';$('summary').innerHTML='';$('filters').innerHTML='';$('lessonCard').hidden=true;$('logout').hidden=true;lockControls();showLogin();});};
 document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(!$('dialog').hidden)$('dialogChoices').lastChild.click();else if(!$('work').hidden)closeWork();else if(!$('report').hidden)$('report').hidden=true;});
@@ -340,5 +347,5 @@ $('copyReport').onclick=function(){
   var text=$('reportBody').querySelector('.dashInfo').textContent+'\n'+groups(reportList(R.room)).map(function(g){return '\nห้อง '+g[0]+'\n'+g[1].map(function(s){return s.number+'. '+s.name+' - '+amount(s)+': '+tags(s).map(function(x){return R.view==='absent'?x[0].date:x[0].task+' ('+x[0].date+')';}).join(', ');}).join('\n');}).join('\n');
   copyText(text,$('report'),'คัดลอกรายงานแล้ว ✓');
 };
-lockControls();load('',null);
+readLink();lockControls();load('',null);
 })();

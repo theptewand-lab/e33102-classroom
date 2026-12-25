@@ -7,14 +7,15 @@
 - **เปิดจาก LINE** กดลิงก์แล้วเว็บจะเปิดใน Safari หรือ Chrome ให้เอง (`open.js`)
 - **รายงาน** งานค้างและวันขาดเรียนทุกห้อง คัดลอกหรือพิมพ์ได้
 
-ไม่มีรายชื่อนักเรียน รหัสครู หรือ ID ของชีทอยู่ใน repository นี้ เปิดดูตัวอย่างด้วยชื่อสมมติได้ที่ `?demo`
+ไม่มีรายชื่อนักเรียน กุญแจของครู หรือ ID ของชีทอยู่ใน repository นี้ เปิดดูตัวอย่างด้วยชื่อสมมติได้ที่ `?demo`
 
-## เชื่อมกับชีทจริง (ครั้งเดียว)
-1. เปิดโปรเจกต์ Apps Script เดิม ไปที่ Project Settings > Script Properties เพิ่ม `TEACHER_CODE` เป็นรหัสครูที่เดายาก **ต้องทำก่อนข้อถัดไป**
-2. เพิ่มไฟล์ชื่อ `Api` แล้ววาง `apps-script/Api.gs` (ไม่ต้องแก้ `WebApp.gs`)
-3. Deploy > New deployment > Web app: Execute as **Me**, Who has access **Anyone**
-4. นำ URL ที่ลงท้าย `/exec` ไปใส่ใน `config.js`
+## เชื่อมกับชีท (ครั้งเดียว)
+1. สร้างโปรเจกต์ใหม่ที่ https://script.google.com (อย่าสร้างจากในชีท) แล้ววาง `apps-script/WebApp.gs` และ `apps-script/Api.gs`
+2. ใส่ ID ของชีทใน `SPREADSHEET_ID` อย่านำค่าจริงขึ้น GitHub
+3. เลือกฟังก์ชัน `setup` กด Run และอนุญาตสิทธิ์ ลิงก์ของครูจะแสดงใน Execution log
+4. Deploy > New deployment > Web app: Execute as **Me**, Who has access **Anyone**
+5. นำ URL ที่ลงท้าย `/exec` ไปใส่ใน `config.js`
 
-ถ้าสร้างโปรเจกต์ใหม่ ให้ใช้ `apps-script/WebApp.gs` ด้วย ใส่ ID ของชีทใน `SPREADSHEET_ID` และเพิ่มหน้า `Index` เอง อย่านำ ID จริงขึ้น GitHub
+ครูเปิดเว็บด้วยลิงก์ส่วนตัวครั้งแรกครั้งเดียว แล้วเครื่องจะจำไว้ **อย่าใส่ลิงก์นี้ใน GitHub** ถ้าลิงก์หลุดให้รัน `changeLink`
 
 ภาพพื้นหลังและตัวการ์ตูนวาดด้วย ChatGPT

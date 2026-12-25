@@ -7,41 +7,6 @@ const APP_CONFIG = Object.freeze({
   TERM_START_YEAR: 2026
 });
 
-function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('เช็คชื่อและเช็คงาน | ภาษาอังกฤษ อ33102')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-}
-
-// ---------- รหัสครู ----------
-// ตั้งรหัสที่ การตั้งค่าโครงการ > คุณสมบัติของสคริปต์ > ชื่อ TEACHER_CODE
-// ถ้ายังไม่ได้ตั้ง แอปจะเปิดใช้ได้ตามปกติโดยไม่ถามรหัส
-// เปลี่ยนรหัสเมื่อไร ทุกเครื่องต้องกรอกใหม่ทันที
-function expectedToken_() {
-  const code = String(PropertiesService.getScriptProperties().getProperty('TEACHER_CODE') || '').trim();
-  if (!code) return '';
-  return Utilities.computeHmacSha256Signature('E33102-teacher', code)
-    .map(function(b){ return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
-}
-function requireTeacher_(token) {
-  const expected = expectedToken_();
-  if (expected && String(token || '') !== expected) throw new Error('AUTH_REQUIRED');
-}
-function teacherLogin(code) {
-  const cache = CacheService.getScriptCache(), key = 'loginFails', fails = Number(cache.get(key)) || 0;
-  if (fails >= 20) throw new Error('กรอกรหัสผิดหลายครั้งเกินไป กรุณารอ 10 นาที');
-  const expected = expectedToken_();
-  if (!expected) return '';
-  const entered = String(code || '').trim();
-  const real = String(PropertiesService.getScriptProperties().getProperty('TEACHER_CODE') || '').trim();
-  if (entered !== real) {
-    cache.put(key, String(fails + 1), 600);
-    throw new Error('รหัสไม่ถูกต้อง');
-  }
-  return expected;
-}
-
 // ---------- โหลดและบันทึก ----------
 function getAppData(room, lessonIndex, token) {
   requireTeacher_(token);
@@ -58,7 +23,7 @@ function getAppData(room, lessonIndex, token) {
   return {
     appTitle: spreadsheet.getName(), rooms: rooms, room: selectedRoom, lessons: lessons.map(publicLesson_),
     lessonIndex: selectedIndex, students: getStudents_(sheet, lessons[selectedIndex]),
-    locked: Boolean(expectedToken_()), updatedAt: stamp_(spreadsheet)
+    locked: false, updatedAt: stamp_(spreadsheet)
   };
 }
 

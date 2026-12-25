@@ -63,7 +63,7 @@ header{padding:12px 24px 18px;border:2px solid #fff;border-top:0;border-radius:0
 .dashInfo{margin:12px 0 0!important;font-size:14px}.dashGroup{margin:16px 0 4px;padding:7px 12px;border-radius:12px;background:#f3ebfa;font-size:16px}.dashGroup small{font-weight:600}
 .dashRow{padding:10px 2px;border-bottom:1px solid var(--line);break-inside:avoid}.dashRow small{color:var(--muted);font-size:13px}
 .dashTag{display:inline-block;margin:5px 4px 0 0;padding:2px 9px;border-radius:99px;background:#fdeaec;color:#9c2f44;font-size:12px}.dashTag.blank{background:#f1edf6;color:#5a4768}
-@media(max-width:760px){
+@media(max-width:699px){
 .shell{padding-left:10px;padding-right:10px}header{padding:10px 12px 14px;border-radius:0 0 22px 22px}
 .controls{grid-template-columns:44px minmax(0,1fr) 44px;margin-top:12px}.controls button{padding:4px}
 #room{grid-column:1/3;grid-row:1}#reload{grid-column:3;grid-row:1}#reload span{display:none}#prev{grid-column:1;grid-row:2}#lessonSelect{grid-column:2;grid-row:2}#next{grid-column:3;grid-row:2}#logout{grid-column:1/-1}
@@ -88,7 +88,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:#fdeef4 url(
 #login .modal{text-align:center}
 .empty p{margin:0 0 12px}
 #demoBar{padding:7px 14px;background:#5a3a6b;color:#fff;text-align:center;font-size:14px;font-weight:600}
-@media(max-width:760px){
+@media(max-width:699px){
 .head{gap:4px}.head .teacher{height:104px;margin-bottom:-10px}.title h1{font-size:clamp(20px,6vw,30px);margin-bottom:2px}.title p{font-size:12.5px}
 .quick img{width:30px;height:30px}.quick .report{grid-column:1/-1}.pic{width:120px;height:120px}
 }
@@ -96,3 +96,9 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:#fdeef4 url(
 .inapp .card{max-width:380px;padding:22px;border-radius:24px;background:var(--card);text-align:center;box-shadow:0 14px 34px rgba(83,58,96,.25)}.inapp img{object-fit:contain}.inapp h2{margin:6px 0}.inapp p{margin:0 0 14px;color:var(--muted)}
 .inapp button{width:100%;min-height:48px;margin-bottom:10px}.inapp #ia-stay{margin:0;border:2px solid var(--line);border-radius:12px;background:#fff;font-weight:700}
 @media print{body:before,#demoBar{display:none!important}}
+/* iPad แนวตั้ง: ชื่ออยู่ซ้าย สถานะและคะแนนซ้อนกันทางขวา */
+@media(min-width:700px) and (max-width:1000px){
+.student{grid-template-columns:minmax(200px,.8fr) minmax(0,1.7fr);gap:8px 14px}.student .who{grid-row:1/3}.student .scorePicker{grid-column:2}
+.quick{grid-template-columns:repeat(12,minmax(0,1fr))}.quick button{grid-column:span 3;font-size:14px}.quick button:nth-child(n+5){grid-column:span 4}
+.finder input{flex-basis:100%}.pills{width:100%}.pill{flex:1 0 auto}
+}
